@@ -10,6 +10,6 @@
   "dependencies": [],
   "codeowners": ["@dugurs"],
   "iot_class": "local_polling",
-  "version": "2026.11.17",
+  "version": "2026.12.29",
   "homeassistant": "2025.5.0"
 }

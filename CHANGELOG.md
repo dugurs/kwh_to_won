@@ -1,5 +1,13 @@
 # 변경 내역 (Changelog)
 
+## [v2026.12.29] - 2026-12-29
+### 수정 및 개선 (Fixed & Improved)
+- **HA 재시작 시 예상/전월 사용량 센서 경고 로그 완화 (이슈 #22 해결)**:
+  - HA 시작 중(`CoreState.running` 이전) 센서가 아직 준비되지 않아 발생하는 로그를 `WARNING` 대신 `DEBUG`로 기록하도록 변경 (`_get_forecast_kwh()`, `forecast_energy_state_listener()`, `prev_energy_state_listener()`)
+  - 예상 사용량 센서 상태 변경 리스너(`forecast_energy_state_listener`)를 실제 해당 값을 사용하는 `kwhto_forecast`, `kwhto_forecast_won` 센서에만 등록하도록 제한하여 중복 경고 및 불필요한 재계산 방지
+
+---
+
 ## [v2026.11.17] - 2026-11-17
 ### 수정 및 개선 (Fixed & Improved)
 - **검침일 직후 예상 사용량/요금 급증(Spike) 방지 (이슈 #21 해결)**:

@@ -3,7 +3,7 @@
 # This is the internal name of the integration, it should also match the directory
 # name for the integration.
 DOMAIN = "kwh_to_won"
-VERSION = "2026.11.17"
+VERSION = "2026.12.29"
 MODEL = "kwh2won"
 MANUFACTURER = "다은아빠"
 
