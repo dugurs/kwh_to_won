@@ -12,7 +12,7 @@ from homeassistant.util import dt as dt_util
 
 # Home Assistant 엔티티 및 이벤트 관련 헬퍼 함수를 가져옵니다.
 from homeassistant.helpers.entity import async_generate_entity_id
-from homeassistant.core import Event, callback
+from homeassistant.core import CoreState, Event, callback
 # async_track_state_change_event: 특정 엔티티의 상태 변경을 감지하는 리스너를 등록합니다.
 # async_call_later: 지정된 시간 후에 특정 함수를 실행하도록 예약(스케줄링)합니다. (디바운싱에 사용)
 from homeassistant.helpers.event import async_track_state_change_event, async_call_later
@@ -234,8 +234,8 @@ class ExtendSensor(SensorBase):
                 )
             )
 
-        # 예상 사용량 센서가 별도로 지정된 경우, 해당 센서의 리스너도 등록합니다. (엔티티 언로드 시 자동 해제)
-        if self._forecast_energy_entity:
+        # 예상 사용량/예상 요금 센서이고 예상 사용량 센서가 별도로 지정된 경우, 해당 센서의 리스너도 등록합니다. (엔티티 언로드 시 자동 해제)
+        if self._sensor_type in ("kwhto_forecast", "kwhto_forecast_won") and self._forecast_energy_entity:
             self.async_on_remove(
                 async_track_state_change_event(
                     self.hass, self._forecast_energy_entity, self.forecast_energy_state_listener
@@ -300,7 +300,8 @@ class ExtendSensor(SensorBase):
         new_state = event.data["new_state"]
 
         if new_state is None or new_state.state in [STATE_UNKNOWN, STATE_UNAVAILABLE]:
-            _LOGGER.warning(f"예상 사용량 센서 {event.data['entity_id']}가 유효하지 않습니다.")
+            level = logging.WARNING if self.hass.state is CoreState.running else logging.DEBUG
+            _LOGGER.log(level, f"예상 사용량 센서 {event.data['entity_id']}가 유효하지 않습니다.")
         else:
             _LOGGER.debug(f"예상 사용량 센서 상태 변경: {new_state.state}")
 
@@ -320,7 +321,8 @@ class ExtendSensor(SensorBase):
         new_state = event.data["new_state"]
 
         if new_state is None or new_state.state in [STATE_UNKNOWN, STATE_UNAVAILABLE]:
-            _LOGGER.warning(f"전월 사용량 센서 {event.data['entity_id']}가 유효하지 않습니다.")
+            level = logging.WARNING if self.hass.state is CoreState.running else logging.DEBUG
+            _LOGGER.log(level, f"전월 사용량 센서 {event.data['entity_id']}가 유효하지 않습니다.")
         else:
             _LOGGER.debug(f"전월 사용량 센서 상태 변경: {new_state.state}")
 
@@ -422,7 +424,8 @@ class ExtendSensor(SensorBase):
             if _is_valid_state(state):
                 return float(state.state)
             
-            _LOGGER.warning(f"예상 사용량 센서 {self._forecast_energy_entity}의 상태가 유효하지 않아 계산할 수 없습니다.")
+            level = logging.WARNING if self.hass.state is CoreState.running else logging.DEBUG
+            _LOGGER.log(level, f"예상 사용량 센서 {self._forecast_energy_entity}의 상태가 유효하지 않아 계산할 수 없습니다.")
             return None # 상태가 유효하지 않으면 None 반환
         
         # 2. 별도 센서가 없는 경우, 현재 사용량을 기반으로 API를 통해 직접 계산
